@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafio 100 Depósitos</title>
+    <style>
+        :root {
+            --cor-primaria: #8b6d45;
+            --cor-secundaria: #7a5fb2;
+            --cor-fundo: #f9f9f9;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--cor-fundo);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 450px;
+            width: 100%;
+        }
+
+        h1 {
+            color: var(--cor-primaria);
+            margin-bottom: 0;
+            font-size: 2.2rem;
+            text-transform: uppercase;
+        }
+
+        .sub-titulo {
+            color: var(--cor-secundaria);
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-top: -5px;
+            margin-bottom: 20px;
+        }
+
+        .stats-painel {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stats-valor {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .progresso-container {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 10px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        #barra-progresso {
+            background: var(--cor-secundaria);
+            width: 0%;
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .grade {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 5px;
+            margin-bottom: 25px;
+        }
+
+        .numero {
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #ddd;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            user-select: none;
+            border-radius: 4px;
+        }
+
+        .numero:hover {
+            background-color: #f0f0f0;
+        }
+
+        .numero.marcado {
+            background-color: var(--cor-secundaria);
+            color: white;
+            border-color: var(--cor-secundaria);
+            font-weight: bold;
+        }
+
+        .valor-final {
+            font-family: 'Brush Script MT', cursive;
+            color: var(--cor-secundaria);
+            font-size: 2.5rem;
+            margin-top: 10px;
+        }
+
+        .btn-reset {
+            margin-top: 15px;
+            background: none;
+            border: none;
+            color: #999;
+            text-decoration: underline;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Desafio</h1>
+    <div class="sub-titulo">100 DEPÓSITOS</div>
+
+    <div class="stats-painel">
+        <div class="stats-valor">
+            Total: <span id="soma-atual">R$ 0,00</span> 
+            <br>
+            <small>Meta: R$ 5.050,00 (<span id="porcentagem">0</span>%)</small>
+        </div>
+        <div class="progresso-container">
+            <div id="barra-progresso"></div>
+        </div>
+    </div>
+
+    <div class="grade" id="grade-numeros"></div>
+
+    <div class="valor-final">R$ 5.050,00</div>
+    
+    <button class="btn-reset" onclick="resetarDesafio()">Reiniciar Desafio</button>
+</div>
+
+<script>
+    const grade = document.getElementById('grade-numeros');
+    const somaDisplay = document.getElementById('soma-atual');
+    const porcentagemDisplay = document.getElementById('porcentagem');
+    const barraProgresso = document.getElementById('barra-progresso');
+    
+    const metaFinal = 5050;
+    // Carrega os dados salvos ou inicia um array vazio de 100 posições
+    let marcados = JSON.parse(localStorage.getItem('deposito_desafio_100')) || [];
+
+    function renderizarGrade() {
+        grade.innerHTML = '';
+        let somaTotal = 0;
+
+        for (let i = 1; i <= 100; i++) {
+            const div = document.createElement('div');
+            div.classList.add('numero');
+            div.innerText = i;
+            
+            // Verifica se o número já estava marcado no histórico
+            if (marcados.includes(i)) {
+                div.classList.add('marcado');
+                somaTotal += i;
+            }
+
+            div.addEventListener('click', () => {
+                alternarNumero(i, div);
+            });
+
+            grade.appendChild(div);
+        }
+        atualizarDisplays(somaTotal);
+    }
+
+    function alternarNumero(valor, elemento) {
+        if (marcados.includes(valor)) {
+            // Se já existe, remove
+            marcados = marcados.filter(n => n !== valor);
+            elemento.classList.remove('marcado');
+        } else {
+            // Se não existe, adiciona
+            marcados.push(valor);
+            elemento.classList.add('marcado');
+        }
+        
+        // Salva a lista atualizada no navegador
+        localStorage.setItem('deposito_desafio_100', JSON.stringify(marcados));
+        
+        // Recalcula a soma total
+        const novaSoma = marcados.reduce((acc, curr) => acc + curr, 0);
+        atualizarDisplays(novaSoma);
+    }
+
+    function atualizarDisplays(total) {
+        somaDisplay.innerText = total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        const porcentagem = ((total / metaFinal) * 100).toFixed(1);
+        porcentagemDisplay.innerText = porcentagem;
+        barraProgresso.style.width = `${porcentagem}%`;
+    }
+
+    function resetarDesafio() {
+        if (confirm("Tem certeza que deseja limpar todo o seu progresso?")) {
+            marcados = [];
+            localStorage.removeItem('deposito_desafio_100');
+            renderizarGrade();
+        }
+    }
+
+    // Inicializa o app
+    renderizarGrade();
+</script>
+
+</body>
+</html>
